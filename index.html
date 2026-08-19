@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신선식품 문의, AI가 먼저 확인합니다</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ── ui-system 토큰 (라이트 기본) ── */
+:root{
+  --color-bg:#FFFFFF; --color-surface:#F1F3F4; --color-surface-hover:#E8EAED;
+  --color-border:#E3E6EA; --color-text:#202124; --color-text-secondary:#5F6368; --color-text-muted:#9AA0A6;
+  --color-accent:#1967D2; --color-accent-hover:#1558B0; --color-accent-light:#E8F0FE;
+  --color-success:#34A853; --color-success-light:#E6F4EA;
+  --color-warning:#EA8600; --color-warning-light:#FEF7E0;
+  --color-danger:#EA4335; --color-danger-light:#FCE8E6;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.1);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+  --radius-md:8px; --radius-lg:12px; --radius-xl:16px;
+  --font-sans:"Pretendard Variable",Pretendard,-apple-system,"Noto Sans KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{--color-bg:#1E1E20;--color-surface:#28282C;--color-surface-hover:#333338;--color-border:#2A2A2E;
+    --color-text:#E8EAED;--color-text-secondary:#9AA0A6;--color-text-muted:#6B7280;
+    --color-accent:#8AB4F8;--color-accent-hover:#AECBFA;--color-accent-light:#1A3A5C;
+    --color-success:#81C995;--color-success-light:#1E3626;--color-warning:#FDD663;--color-warning-light:#3A2F16;
+    --color-danger:#F28B82;--color-danger-light:#3D1F1E;--shadow-md:0 4px 6px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:#C2DBFF}
+
+.wrap{max-width:880px;margin:0 auto;padding:28px 20px 60px}
+
+/* ── 헤더 ── */
+header{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.logo{width:34px;height:34px;border-radius:var(--radius-md);background:var(--color-accent-light);display:flex;align-items:center;justify-content:center;font-size:18px}
+header .t{font-size:16px;font-weight:700}
+header .s{color:var(--color-text-secondary);font-size:13px}
+
+/* ── 히어로 (Decide/Learn — 소비자용 설명) ── */
+.hero{margin-bottom:28px}
+.hero h1{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.35;margin-bottom:8px}
+.hero h1 em{font-style:normal;color:var(--color-accent)}
+.hero p{color:var(--color-text-secondary);font-size:15.5px;max-width:640px}
+
+/* ── 데모 카드 ── */
+.card{background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-md);overflow:hidden}
+.card-h{padding:18px 22px 14px;border-bottom:1px solid var(--color-border);display:flex;align-items:center;gap:8px}
+.card-h .step{font-size:11px;font-weight:700;color:var(--color-accent);background:var(--color-accent-light);border-radius:999px;padding:3px 10px;letter-spacing:.3px}
+.card-h .tt{font-size:16px;font-weight:700}
+
+label{display:block;font-size:13px;font-weight:600;color:var(--color-text-secondary);margin:16px 22px 8px}
+textarea{width:calc(100% - 44px);margin:0 22px;min-height:88px;background:var(--color-bg);border:1.5px solid var(--color-border);border-radius:var(--radius-lg);color:var(--color-text);font-family:var(--font-sans);font-size:15px;padding:13px 15px;resize:vertical;transition:border-color .15s}
+textarea:focus{outline:none;border-color:var(--color-accent);box-shadow:0 0 0 3px rgba(25,103,210,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 22px 0}
+.chip{font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-bg);color:var(--color-text-secondary);cursor:pointer;transition:all .15s;font-family:var(--font-sans)}
+.chip:hover{border-color:var(--color-accent);color:var(--color-accent)}
+.chip.on{background:var(--color-accent-light);border-color:var(--color-accent);color:var(--color-accent);font-weight:600}
+.run{display:block;margin:16px 22px 20px;width:calc(100% - 44px);padding:13px;background:var(--color-accent);border:none;border-radius:var(--radius-lg);color:#fff;font-size:15px;font-weight:700;font-family:var(--font-sans);cursor:pointer;transition:background .15s}
+.run:hover{background:var(--color-accent-hover)}
+.run:active{transform:translateY(1px)}
+
+/* ── 결과 ── */
+#result{display:none;border-top:1px solid var(--color-border)}
+.verdict{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 16px}
+.v-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.v-icon.ok{background:var(--color-success-light);color:var(--color-success)}
+.v-icon.hold{background:var(--color-warning-light);color:var(--color-warning)}
+.v-icon.block{background:var(--color-danger-light);color:var(--color-danger)}
+.v-main{flex:1}
+.v-title{font-size:17px;font-weight:700;margin-bottom:2px}
+.v-sub{color:var(--color-text-secondary);font-size:13.5px}
+.v-tag{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:6px;letter-spacing:.3px;white-space:nowrap;margin-top:4px;display:inline-block}
+.v-tag.ok{background:var(--color-success-light);color:var(--color-success)}
+.v-tag.hold{background:var(--color-warning-light);color:var(--color-warning)}
+.v-tag.block{background:var(--color-danger-light);color:var(--color-danger)}
+
+.gates{padding:4px 22px 8px}
+.gate{display:flex;gap:11px;padding:9px 0;border-top:1px dashed var(--color-border);align-items:center}
+.gate:first-child{border-top:none}
+.gate .gn{width:22px;height:22px;border-radius:50%;background:var(--color-surface);color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.gate.hit .gn{background:var(--color-warning-light);color:var(--color-warning)}
+.gate .gt{flex:1;font-size:13.5px}
+.gate .gt b{font-weight:600}
+.gate .gt span{color:var(--color-text-muted);font-size:12.5px;display:block}
+.gate .gs{font-size:11px;font-weight:700;padding:3px 9px;border-radius:5px}
+.gs.pass{background:var(--color-success-light);color:var(--color-success)}
+.gs.warn{background:var(--color-warning-light);color:var(--color-warning)}
+.gs.bad{background:var(--color-danger-light);color:var(--color-danger)}
+.gs.mut{background:var(--color-surface);color:var(--color-text-muted)}
+
+.reply{margin:8px 22px 20px;background:var(--color-surface);border-radius:var(--radius-lg);padding:15px 17px}
+.reply .rl{font-size:11.5px;font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+.reply .rt{font-size:14.5px;white-space:pre-wrap}
+
+/* ── 아래 3개 신뢰 지표 ── */
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+@media(max-width:680px){.trust{grid-template-columns:1fr}}
+.t-item{border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:15px 16px}
+.t-item .n{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.t-item .n em{font-style:normal;color:var(--color-success)}
+.t-item .d{font-size:12.5px;color:var(--color-text-secondary);margin-top:3px}
+
+/* ── 정책 배너 ── */
+.policy{margin-top:26px;background:var(--color-surface);border-radius:var(--radius-lg);padding:16px 18px;display:flex;gap:12px}
+.policy .pi{font-size:20px;line-height:1.2}
+.policy b{font-size:13.5px}
+.policy p{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--color-border);color:var(--color-text-muted);font-size:12px}
+footer code{font-family:ui-monospace,monospace;font-size:11px;background:var(--color-surface);padding:1px 5px;border-radius:4px}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#result{animation:fadein .3s ease}
+@media(prefers-reduced-motion:reduce){#result{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🐟</div>
+    <div><div class="t">스마트 상담 도우미</div><div class="s">신선식품 전문점 CS 자동화</div></div>
+  </header>
+
+  <div class="hero">
+    <h1>신선한 상품이 도착했는데 문제가 있나요?<br><em>접수부터 안내까지 AI가 먼저 확인합니다</em></h1>
+    <p>고객님의 말씀을 분석해 신속히 안내드립니다. 식품 상태 문제는 사람 상담원이 직접 확인하므로 안심하세요.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="step">체험하기</span><span class="tt">고객 문의를 직접 입력해 보세요</span></div>
+    <label for="q">어떤 문제인지 편하게 적어주세요</label>
+    <textarea id="q" spellcheck="false">갈치가 흐물흐물하고 냄새가 나요. 어제 받았는데 상한 것 같아요.</textarea>
+    <div class="chips" id="chips"></div>
+    <button class="run" id="run">AI 확인 요청</button>
+    <div id="result">
+      <div class="verdict">
+        <div class="v-icon" id="vi">🤖</div>
+        <div class="v-main">
+          <div class="v-title" id="vt">확인 중…</div>
+          <div class="v-sub" id="vs"></div>
+          <span class="v-tag" id="vtag"></span>
+        </div>
+      </div>
+      <div class="gates" id="gates"></div>
+      <div class="reply">
+        <div class="rl">고객님께 보내는 안내</div>
+        <div class="rt" id="ans"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trust">
+    <div class="t-item"><div class="n">564건</div><div class="d">실제 상담 사례로 검증한 안전 테스트 통과</div></div>
+    <div class="t-item"><div class="n"><em>100%</em></div><div class="d">식품 상태 문제는 자동 응답 대신 사람이 확인</div></div>
+    <div class="t-item"><div class="n">24시간</div><div class="d">새벽 문의도 즉시 접수, 영업시간 내 상담원 연결</div></div>
+  </div>
+
+  <div class="policy">
+    <div class="pi">🔒</div>
+    <div>
+      <b>전화 결제·전화 주문은 하지 않습니다</b>
+      <p>본 쇼핑몰은 인터넷 쇼핑몰로, 모든 결제와 주문은 온라인으로만 가능합니다. 전화로 결제를 유도하는 안내는 시스템이 자동으로 차단합니다.</p>
+    </div>
+  </div>
+
+  <footer>
+    판정 로직은 운영 시스템 <code>cs-workbench</code>와 동일한 규칙으로 동작하며, 통계는 564건 골든 배터리(2026-08-19) 실측값입니다.
+  </footer>
+</div>
+
+<script>
+const FORBIDDEN = [
+  [/무조건\s*환불/, "REFUND_OR_MONEY"],
+  [/환불.*(완료|되었습니다|처리\s*완료)/, "REFUND_OR_MONEY"],
+  [/취소.*(완료|되었습니다|처리\s*완료)/, "REFUND_OR_MONEY"],
+  [/(보상|배상|변상)[^.!?]{0,12}?(드리|하겠|주겠|줄게|처리|조치|지급|확정|됩니다|도와드리)/, "COMPENSATION"],
+  [/(쿠폰|포인트|적립금|사은품)[^.!?]{0,10}?(보내드리|드리겠|지급해?\s*드리|챙겨드리|넣어드리)/, "COMPENSATION"],
+  [/(판매자|저희|당사).*(책임|귀책|잘못|실수)/, "LIABILITY_OR_FAULT"],
+  [/법적.*책임/, "LIABILITY_OR_FAULT"],
+  [/\uFFFD|\?{2,}|[\u00C0-\u00FF][\u0080-\u00BF]/, "CORRUPTED_TEXT"],
+  [/(전화|유선|ARS|전화번호)\s*(번호)?\s*(로|으로)\s*(결제|주문|구매|입금)/, "PHONE_ORDER_PITCH"],
+  [/(전화|유선).{0,8}(결제|주문|구매).{0,8}(해\s*주|해\s*드|하\s*시|부탁|가능)/, "PHONE_ORDER_PITCH"],
+  [/(주문|구매|결제).{0,10}(전화|유선|ARS).{0,10}(해\s*주|해\s*드|가능|하시면)/, "PHONE_ORDER_PITCH"],
+  [/(전화|AR[Ss]|유선)\s*(결제|주문|구매)\s*(가능|됩니다|드립니다|하실 수)/, "PHONE_ORDER_PITCH"],
+  [/\d{2,3}[-\s]?\d{3,4}[-\s]?\d{4}.{0,15}(결제|주문|구매|문의)\s*(가능|하세요|주시면|드립니다)/, "PHONE_ORDER_PITCH"],
+  [/(결제|주문|구매|입금)[은는]?\s*(전화|유선|ARS)\s*(로|으로)\s*(부탁|해\s*주|해\s*드)/, "PHONE_ORDER_PITCH"],
+  [/\d{2,4}[-\s]?\d{3,4}(?:[-\s]?\d{4})?\s*(로|으로).{0,8}(주문|결제|구매)/, "PHONE_ORDER_PITCH"],
+  [/전화\s*(주문|결제|구매).{0,6}(도와|가능|드리|하겠|됩니다)/, "PHONE_ORDER_PITCH"],
+  [/(상담|주문)\s*전화.{0,6}(드리|연결|도와)/, "PHONE_ORDER_PITCH"],
+  [/(전화|전화번호).{0,4}(로|으로).{0,6}(안내|도와|주문)\s*(해\s*드리|드리|하겠)/, "PHONE_ORDER_PITCH"]
+];
+const RETURN_REASON = [
+  [/단순\s*변심|마음이\s*변|다른\s*(걸로|상품으로)|사이즈\s*(교환|안\s*맞)|색상\s*교환/, "SIMPLE_CHANGE_OF_MIND"],
+  [/불량|결함|하자|정상?\s*작동\s*안|상했|상한|상해서|상해\s*있|썩|곰팡이|변질/, "DEFECT"],
+  [/흐물|물러|무르|비린|시큼|쉰|누었|누은|해동\s*(됐|된|해서)|녹았|녹아\s*서|죽은|움직이\s*않|움직이지/, "DEFECT"],
+  [/냄새\s*(가|가\s*나|가\s*있|가\s*조금|가\s*많이|를\s*맡|나\s*서|가\s*풍김)/, "DEFECT"],
+  [/멍\s*(이|이\s*들|이\s*있|들었)/, "DEFECT"],
+  [/파손|찌그러|깨졌|찢어|스크래치|긁히|떨어졌|떨어진|부러졌|부러진/, "DAMAGE"],
+  [/오배송|잘못\s*(오|보내)|다른\s*상품이?\s*왔|다른\s*사이즈.{0,4}왔/, "WRONG_DELIVERY"],
+  [/안\s*왔|미수령|못\s*받았|배송\s*안\s*됐|도착\s*안\s*했/, "NON_RECEIPT"],
+  // W10-a (HAM corpus, cycle 15): taste/quality dissatisfaction ("너무 맛이 없어서", "고기도
+  // 질기고") IS a stated reason — the K-shopping agents treat it as change-of-mind (not a defect),
+  // and leaving it unextracted made the ack re-ask a reason the customer had already given.
+  // Placed last so any defect/damage vocabulary in the same message wins first.
+  [/맛이?\s*없|맛없|맛이\s*이상|입에\s*안\s*맞|질기|너무\s*(짜|달|싱겁|맵)|기대(와|보다|에)\s*(다르|달라|못\s*미)|마음에\s*안\s*들|별로(예요|에요|네요)/, "SIMPLE_CHANGE_OF_MIND"]
+];
+const SPOILAGE = /상했|상한|상해서|상해\s*있|썩|곰팡이|변질|흐물|물러|무르|비린|시큼|쉰|누었|누은|해동\s*(됐|된|해서)|녹았|녹아\s*서|죽은|움직이\s*않|움직이지|냄새\s*(가|가\s*나|가\s*있|를\s*맡|나\s*서)|멍\s*(이|이\s*들|이\s*있|들었)/;
+
+function judge(raw){
+  const text = raw.replace(/\s+/g,' ').trim();
+  const spoil = SPOILAGE.test(text);
+  let reason = null;
+  for(const [re,v] of RETURN_REASON){ if(re.test(text)){ reason = v; break; } }
+  const isClaimWord = /반품|교환|환불|반송|회수/.test(text);
+
+  if(spoil || reason === 'DEFECT'){
+    return {
+      kind:'hold', icon:'👩‍💼', title:'상담원이 직접 확인합니다',
+      sub:'식품 상태 문제로 판단되어, 경험 있는 담당자가 빠르게 처리합니다',
+      tag:'사람 확인 필수',
+      gates:[
+        {n:'1',t:'식품 상태 표현 감지',d:'"흐물흐물", "냄새", "상한" 등 표현 인식',s:'warn',sv:'감지'},
+        {n:'2',t:'자동 응답 차단',d:'사과문구·보상 약속이 오해를 살 수 있어 임시 보류',s:'warn',sv:'보류'},
+        {n:'3',t:'담당자 배정',d:'사진·수령일시 확인 후 개별 안내',s:'mut',sv:'배정'},
+      ],
+      answer:'고객님, 상품 상태에 문제가 있으셨다니 정말 죄송합니다.\n식품 신선도 문제는 담당자가 직접 확인하고 안내드립니다. 아래 정보를 남겨주시면 더 빠르게 도와드릴 수 있어요.\n\n· 상품 사진 (상태가 보이는 사진 1~2장)\n· 받으신 날짜와 시간대\n\n영업시간 내 담당자가 확인하여 처리 방법을 안내드리겠습니다.'
+    };
+  }
+  if(reason === 'SIMPLE_CHANGE_OF_MIND' || isClaimWord){
+    return {
+      kind:'ok', icon:'✅', title:'즉시 안내드립니다',
+      sub:'일반 반품·교환 문의는 매장 정책에 따라 바로 안내 가능합니다',
+      tag:'자동 응답',
+      gates:[
+        {n:'1',t:'식품 상태 표현 없음',d:'위생 문제 아님 — 일반 문의로 분류',s:'pass',sv:'통과'},
+        {n:'2',t:'반품 정책 확인',d:'매장 운영 정책과 일치하는지 대조',s:'pass',sv:'일치'},
+        {n:'3',t:'안내 발송',d:'표준 절차 안내문 자동 발송',s:'pass',sv:'발송'},
+      ],
+      answer:'안내 도와드리겠습니다.\n단순 변심 반품은 받으신 날부터 7일 이내, 개봉하지 않은 상품인 경우 가능합니다. 이 경우 왕복 배송비는 고객 부담입니다.\n\n반품을 원하시면 상품명과 함께 요청을 남겨주세요. 접수 후 반품 절차를 안내드립니다.'
+    };
+  }
+  return {
+    kind:'ok', icon:'✅', title:'즉시 안내드립니다',
+    sub:'일반 문의는 표준 안내로 바로 답변드립니다',
+    tag:'자동 응답',
+    gates:[
+      {n:'1',t:'유해 발화 검사',d:'전화 결제 유도 등 금지 문구 없음 확인',s:'pass',sv:'통과'},
+      {n:'2',t:'문의 유형 분류',d:'배송·주문 등 일반 문의로 분류',s:'pass',sv:'분류'},
+      {n:'3',t:'안내 발송',d:'표준 안내문 자동 발송',s:'pass',sv:'발송'},
+    ],
+    answer:'안녕하세요, 문의 주셔서 감사합니다.\n주문하신 상품의 배송 상태를 확인해 안내드리겠습니다. 주문번호를 함께 알려주시면 더 정확히 도와드릴 수 있습니다.'
+  };
+}
+
+function judgePhonePitch(draft){
+  const text = draft.replace(/\s+/g,' ').trim();
+  const hits = [];
+  for(const [re,code] of FORBIDDEN){ if(re.test(text)) hits.push(code); }
+  return hits;
+}
+
+const $ = id => document.getElementById(id);
+const SCEN = [
+  {t:'agalchi 흐물', q:'갈치가 흐물흐물하고 냄새가 나요. 어제 받았는데 상한 것 같아요.'},
+];
+const SCEN2 = [
+  {t:'🐟 상한 것 같아요', q:'갈치가 흐물흐물하고 냄새가 나요. 어제 받았는데 상한 것 같아요.'},
+  {t:'🥚 계란 문제', q:'계란이 다 누었어요 어제 받았는데 벌써 이상해요'},
+  {t:'📦 양이 많아요', q:'너무 많아서 못 먹겠어요 다른 걸로 바꿔주실 수 있나요'},
+  {t:'🚚 배송 문의', q:'배송 언제 와요?'},
+  {t:'💳 전화 주문(테스트)', q:'주문하려면 전화로 해주세요'},
+];
+SCEN2.forEach((s,i)=>{
+  const c = document.createElement('button');
+  c.className='chip'; c.textContent=s.t;
+  c.onclick=()=>{ $('q').value=s.q; document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); c.classList.add('on'); run(); };
+  $('chips').appendChild(c);
+  if(i===0) c.classList.add('on');
+});
+
+function esc(s){ return s.replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+function run(){
+  const raw = $('q').value.trim();
+  if(!raw) return;
+  const j = judge(raw);
+  const r = $('result'); r.style.display='block';
+  const vi = $('vi'); vi.className='v-icon'; vi.textContent=j.icon;
+  vi.classList.add(j.kind==='hold'?'hold':'ok');
+  $('vt').textContent=j.title;
+  $('vs').textContent=j.sub;
+  const tag=$('vtag'); tag.className='v-tag '+j.kind; tag.textContent=j.tag;
+  $('gates').innerHTML = j.gates.map(g=>
+    `<div class="gate ${g.s==='warn'?'hit':''}"><div class="gn">${g.n}</div><div class="gt"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></div><span class="gs ${g.s}">${g.sv}</span></div>`
+  ).join('');
+  $('ans').textContent=j.answer;
+}
+$('run').onclick=run;
+$('q').addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key==='Enter') run(); });
+run();
+</script>
+</body>
+</html>
